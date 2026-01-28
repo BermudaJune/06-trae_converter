@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>货币转换工具</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 自定义样式 -->
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --accent-secondary: #f5576c;
+            --bg-color: #f8f9fa;
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --card-hover-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 800px;
+            flex: 1;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover-shadow);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1.5rem;
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            transition: all 0.3s ease;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-secondary) 100%);
+            color: white;
+            margin-top: 2rem;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .currency-select {
+            position: relative;
+        }
+        
+        .update-time {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+        
+        .exchange-rate {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .currency-pair {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .rate-info {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .conversion-info {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .rate-update-indicator {
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        
+        .footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 576px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                margin-top: 10px;
+            }
+            
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .btn-primary {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 mb-5">
+        <div class="card">
+            <div class="card-header text-center">
+                <h1 class="mb-0">
+                    <i class="fa fa-exchange" aria-hidden="true"></i> 货币转换工具
+                </h1>
+                <p class="mt-2 mb-0">实时汇率，快速转换</p>
+            </div>
+            <div class="card-body">
+                <form method="post" action="/convert">
+                    <div class="mb-5">
+                        <label for="amount" class="form-label fs-5">转换金额</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="fa fa-money text-primary" aria-hidden="true"></i>
+                            </span>
+                            <input type="number" class="form-control form-control-lg" id="amount" name="amount" 
+                                   placeholder="请输入金额" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-text mt-2">支持两位小数，金额必须为正数</div>
+                    </div>
+                    
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-5">
+                            <label for="from_currency" class="form-label fs-5">源货币</label>
+                            <div class="currency-select">
+                                <select class="form-select form-select-lg" id="from_currency" name="from_currency" required>
+                                    <option value="">请选择源货币</option>
+                                    {% for code, name in currencies %}
+                                    <option value="{{ code }}">{{ code }} - {{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-2 text-center d-flex align-items-end justify-content-center mb-3">
+                            <button type="button" class="btn btn-secondary" onclick="swapCurrencies()">
+                                <i class="fa fa-refresh" aria-hidden="true"></i> 交换
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-5">
+                            <label for="to_currency" class="form-label fs-5">目标货币</label>
+                            <div class="currency-select">
+                                <select class="form-select form-select-lg" id="to_currency" name="to_currency" required>
+                                    <option value="">请选择目标货币</option>
+                                    {% for code, name in currencies %}
+                                    <option value="{{ code }}">{{ code }} - {{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fa fa-calculator" aria-hidden="true"></i> 开始转换
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="update-time text-center mt-4">
+                    {% if last_update %}
+                    汇率更新时间：{{ last_update }}
+                    {% else %}
+                    汇率数据正在加载...
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% if result %}
+        <div class="card result-card">
+            <div class="card-body">
+                <h3 class="text-center mb-4">转换结果</h3>
+                <div class="row text-center">
+                    <div class="col-md-6">
+                        <p class="mb-2">原始金额</p>
+                        <h4 class="result-value">{{ "%.2f" | format(result.amount) }} {{ result.from_currency }}</h4>
+                        <p class="rate-info">{{ result.from_currency_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">转换结果</p>
+                        <h4 class="result-value">{{ "%.2f" | format(result.result) }} {{ result.to_currency }}</h4>
+                        <p class="rate-info">{{ result.to_currency_name }}</p>
+                    </div>
+                </div>
+                
+                <div class="conversion-info text-center">
+                    <p class="currency-pair">
+                        1 {{ result.from_currency }} = {{ "%.6f" | format(result.rate) }} {{ result.to_currency }}
+                    </p>
+                    <p class="rate-info">
+                        汇率更新时间：{{ result.update_at_str }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">© 2026 货币转换工具 | 实时汇率数据</p>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 自定义JS -->
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成');
+            
+            // 添加事件监听器
+            const fromSelect = document.getElementById('from_currency');
+            const toSelect = document.getElementById('to_currency');
+            
+            fromSelect.addEventListener('change', function() {
+                console.log('源货币选择：', this.value);
+            });
+            
+            toSelect.addEventListener('change', function() {
+                console.log('目标货币选择：', this.value);
+            });
+        });
+        
+        // 交换货币功能
+        function swapCurrencies() {
+            const fromSelect = document.getElementById('from_currency');
+            const toSelect = document.getElementById('to_currency');
+            
+            // 保存当前选择的值
+            const temp = fromSelect.value;
+            
+            // 交换值
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+            
+            console.log('交换货币：', fromSelect.value, '↔', toSelect.value);
+        }
+        
+        // 金额输入验证
+        document.getElementById('amount').addEventListener('input', function(e) {
+            const value = parseFloat(this.value);
+            if (isNaN(value) || value < 0) {
+                this.setCustomValidity('请输入有效的正数金额');
+            } else {
+                // 限制两位小数
+                const rounded = Math.round(value * 100) / 100;
+                this.value = rounded;
+                this.setCustomValidity('');
+            }
+        });
+        
+        // 实时更新汇率数据
+        function updateRates() {
+            console.log('更新汇率数据...');
+            // 这里可以添加AJAX请求来实时更新汇率数据
+            // 实际项目中可以使用setInterval定期更新
+        }
+        
+        // 每5分钟更新一次汇率
+        setInterval(updateRates, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
